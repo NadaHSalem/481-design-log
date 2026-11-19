@@ -478,3 +478,212 @@ There is no way to push notifications from a phone to the glasses, so the demo n
 | [M/D]-14 | Fit for different fingers: build a rough finger data set; get Ryan MCO by end of Saturday.             | Ben     | Open   |
 | [M/D]-15 | Order 2 SOC dev boards                                                                                  | Ryan    | Open   |
 | [M/D]-16 | Order IMU and IMU dev board                                                                             | Ryan    | Open   |
+
+---
+
+## November 17, 2026: Weekly Meeting
+
+**Type:** Meeting
+**Objective:** Review IMU/electrode, software, ToF, electrical and mechanical progress, and set the FPC critical path and priorities ahead of Thursday's checkpoint.
+
+### IMU + Electrodes (Shruthi)
+- The nRF SDK setup takes a very long time.
+- Accelerometer and gyroscope data can be read.
+- Tap detection register: it could read something, but sensitivity is off. Next step is to try different tap detection configurations.
+- Will try reading electrode voltage tonight, and visualize electrode change vs. finger change.
+
+### Software (Nada)
+- Architecture diagram is complete ([diagram](https://drive.google.com/file/d/1rasPFIwLTYAvb3Ati4-BSTqSw8Frlvqo/view?usp=sharing)).
+- Look for potential implementation and edge cases from open-source architectures.
+- Additional implementation idea: use context and next-word prediction as weighting for "candidate extraction" in the Spectacles app.
+- The FDP requires the team to show "calculations". Nada will prepare for Thursday. Open question: should a PPT be created to formalize this?
+- The implementation is based on AnySoftKeyboard, which has no copyright restrictions.
+- Triage might be best done on the ring if the ML core can be enabled. The IMU ML core appears to allow training and then uploading weights.
+
+### ToF (Akshaya)
+- A new ToF sensor is being bought.
+- Resolution at close range is still not very precise, but good enough to detect the delta for lifts and jolts in a tap.
+- ToF is needed so optical flow can correct angular measurements. Optical flow is effectively a camera looking at an angle, and the ToF converts angular distance to linear distance.
+- Potentially use 2 optical flow sensors, though this might not work.
+
+### Software Checkpoint (CP)
+- Ring sensing architecture CP (master): 11/19.
+  - Fuse sensors into x, y positions.
+  - Determine how to sense tap, swipe, and lift.
+- Priority order:
+  1. Electrodes
+  2. Prof meeting
+  3. Software architecture
+
+### Electrical
+- Board rev 1 is done, with initial dimensions.
+- Changes to make: component-to-component tolerances.
+- The SoC region might have to increase.
+
+### Mechanical
+- Initial fitting of FPC rev 1 into the ring: some changes are needed. The flex is a little too long at the moment, but a compromise is probably possible.
+- Open question: how do solder mask and bump height affect the final FPC height?
+- CP for Thursday.
+- FEA for the flex and bends.
+- Mounting of the IMU and optical flow for development.
+- To do before shipping the electrical design:
+  - Exposed pads opening
+  - Mounting solutions
+- Increase the ring size, see how that works, and print a prototype.
+- Send new bend regions between rigids to Ryan.
+- Potential solution to reduce the size of the debug connector: 0.1 stiffener + 0.2 board folded over for flashing.
+
+### FPC Critical Path
+- Ryan to pitch new stiffener outlines; Ben to report back on how much space is needed between each module.
+- Ben to pitch new ring sizes with the current FPC. By Thursday the team can see whether it is satisfied. If not:
+  1. Move the IMU placement.
+  2. Remove the LED and change the mezzanine connector to a ZIF, folded (potentially on the side).
+- Ben to analyze room for folding pads and thicknesses (potentially 0.1 + 0.2).
+- Ben to check mounting solutions, the connection to the electrodes, and charging contacts.
+- Shruthi to test electrode and IMU alignment.
+- Ben to help finish the outline by Tuesday 11/24; Ryan to aim to finish routing by 11/29.
+
+### FDP / Prof Meetings
+Numbers and calculations are needed for:
+- Tap detection: frequency and sampling time
+- Error and drift
+
+### Other
+- Work sessions?
+- The battery arrived.
+- The Thursday meeting is moved to 10:30 am.
+
+### Open Questions
+- Should a PPT be created to formalize the FDP "calculations"?
+- How do solder mask and bump height affect the final FPC height?
+- Can the IMU ML core be enabled so triage runs on the ring?
+
+### Action Items
+
+| # | Action | Owner | Status |
+|---|---|---|---|
+| 11/17-1 | Try reading and visualize electrode readings tonight | Shruthi | Open |
+| 11/17-2 | Characterize the IMU | Shruthi | Open |
+| 11/17-3 | Characterize optical flow and ToF | Akshaya | Open |
+| 11/17-4 | Get expertise for sensors by 11/19 | Shruthi, Akshaya | Open |
+| 11/17-5 | Prepare calculations for the FDP (Thursday) | Nada | Open |
+| 11/17-6 | Discuss and send initial FPC changes to Ryan | Ben | Open |
+| 11/17-7 | Pitch new stiffener outlines | Ryan | Open |
+| 11/17-8 | Report back on how much space is needed between each module | Ben | Open |
+| 11/17-9 | Pitch new ring sizes with the current FPC (by Thursday) | Ben | Open |
+| 11/17-10 | Analyze room for folding pads and thicknesses (potentially 0.1 + 0.2) | Ben | Open |
+| 11/17-11 | Check mounting solutions | Ben | Open |
+| 11/17-12 | Design the connection to the electrodes | Ben | Open |
+| 11/17-13 | Design the charging contacts | Ben | Open |
+| 11/17-14 | Test electrode and IMU alignment | Shruthi | Open |
+| 11/17-15 | Help finish the FPC outline by 11/24 | Ben | Open |
+| 11/17-16 | Finish FPC routing by 11/29 | Ryan | Open |
+
+---
+
+## November 18, 2026: Ring Hardware Component Sizing and Clearances
+
+**Type:** Research
+**Author:** Ryan Scomazzon
+**Objective:** Estimate component sizes and clearances for the ring hardware, as the first step in the hardware design. Builds on the current electrical architecture ([Elec](https://www.notion.so/Elec-3e2121da43ca80bdaf99ff8ec58bd10a?pvs=21)).
+
+### General Flex Dimensions
+- Width: 8 mm.
+- 2-3 layer flex:
+
+| Stackup | Total thickness | Breakdown |
+|---|---|---|
+| 2L estimate | 104 µm | 55 µm CVL, 24 µm Cu, 25 µm PI |
+| 3L estimate | 166 µm | 27.5 µm CVL, 12 µm Cu, 25 µm PI |
+
+### Main Modules
+
+| Module | Part | Footprint | Space to account for | Main concerns | Links |
+|---|---|---|---|---|---|
+| IMU | LSM6DSV16X | 2.5 × 3 × 0.83 mm | 4.6 × 4.9 mm around the IMU. Requires two 0201 or 0402 caps along one edge, and no vias or traces below the package. | • Must be securely mounted to prevent added noise in measurements<br>• Must be mounted on the side of the ring to accommodate the interface for capacitive tap detection; the enclosure must also support it | [Datasheet](https://www.st.com/resource/en/datasheet/lsm6dsv16x.pdf) |
+| Optical flow | PAT9125EL | 3.5 × 3.2 × 1.0 mm | 4.8 × 6.7 mm. Requires 5 caps; the 10 µF caps are most likely 0402. | • Should face exactly downwards, since any shifting could cause warping<br>• Needs an optical window, fixed relative to the outer shell | [Datasheet](https://www.epsglobal.com/Media-Library/EPSGlobal/Products/files/pixart/PAT9125EL-TKITPAT9125EL-TKMT.pdf?ext=.pdf) |
+| ToF | VL53L4CD | 4.4 × 2.4 × 1 mm | 7.1 × 4.0 mm | • Cannot face straight down, since that direction is occupied by the optical flow sensor. Not ideal, but the angle can be derived. It should still point as far down as possible, at an easily derivable angle<br>• Needs an optical window | [Datasheet](https://www.lcsc.com/datasheet/C3178291.pdf), [Cover window dimensions](https://www.st.com/en/imaging-and-photonics-solutions/vl53l4cd.html#cad-resources) |
+| SoC module | HJ-N54_SIP-L15 (chip: nRF54L15) | 4.5 × 4.5 × 1.1 mm | Keepout: 7.5 × 6.6 mm. Requires a Pi filter for antenna tuning (three 0201 parts). Antenna keepout on the pin 1 corner of the chip. | • Antenna: no copper, ground pour, battery, magnets or metal beyond it<br>• Programming access: account for it with a ZIF finger<br>• Stiffeners cannot be SUS; use FR4 or alternatives | [HJ-SIP datasheet](https://resource.hjsip.com.cn/en/HJ-N54L_SIP_(Based%20on%20NRF54L15)%20build-in%20or%20external%20antenna%20BLE6.0%20wireless%20transmission%20module_20260104173739A322.pdf), [LCSC datasheet](https://www.lcsc.com/datasheet/C54021748.pdf) |
+
+### ToF Cover Glass Guidelines
+Source: [ST AN5231, Cover Glass Guidelines for the Single-Zone Time-of-Flight Sensor](https://www.st.com/resource/en/application_note/an5231-cover-glass-guidelines-for-the-singlezone-timeofflight-sensor-stmicroelectronics.pdf).
+- To prevent crosstalk, the ToF module should be as close to the cover glass as possible.
+- The sensor has two holes, one Tx and one Rx for the laser. Each needs an optical window, with a blocking window in between.
+- Tilt between the sensor and the window must be under 5 degrees.
+
+### Charging
+- Charger pads are placed on the "inner ring", to avoid exposed pads on the outside. Sealing the pads against sweat must be considered.
+- Chip: BQ25155YFPT (ball chip).
+  - Package: 2.0 × 1.6 × 0.5 mm.
+  - Implementation: 6.8 × 4.6 mm including passives. Via-in-pad is required.
+  - Height: caps can go above the 0.5 mm package height; assume 0.8 mm to be safe.
+
+### Ring Width Budget
+Notes are still in progress.
+- Battery thickness: 1.65 mm (1.5 mm battery × 1.1 for battery size increase over its lifetime).
+- FPC: 1.2 + 0.2 (calculation incomplete).
+- ToF and optical flow module: 3.5 × 7.7 mm, with 2 mm modules on either side.
+
+### Open Questions
+- How far can the charging tabs be from the charging network, and where do the caps go?
+- If a flap is wanted for exposed charging pads, should it be at the opposite end from the battery tabs?
+
+---
+
+## November 18, 2026: Ring Sizing and Fit Adjustments
+
+**Type:** Research
+**Author:** Ben Ngo
+**Objective:** Determine the range of finger sizes the ring must fit, and compare ways to adjust the ring to different users.
+
+### Background
+Wearables should be able to adjust to fit a wide range of users. With a ring, the small form factor leaves very little extra room for customization.
+
+### Dimensions
+- The ring sits on the proximal phalanx, but it has to slide over the PIP joint (the knuckle). The knuckle is usually wider, so the ring's inner diameter (ID) should be decided by the knuckle.
+- Disadvantage: the ring will rotate as a result, so some thought is needed on what can stop it from rotating.
+- No collected datasets show knuckle circumference for the general population; datasets exist only for certain specialized groups.
+- The most representative data is existing smart ring dimensions. From Oura and Galaxy ring sizes, the range that industry leaders aim to fit gives a starting range:
+
+| Smallest ID | Largest ID | Span |
+|---|---|---|
+| 15.8 mm | 23 mm | 7.2 mm |
+
+- Overnight swelling and daily swings can change measurements as well; this is not reflected in the numbers above.
+
+### Sizing Adjustments
+Considerations for each option:
+- Cost and time needed to create a ring with different sizing
+- Wiggle room for the ring / retention
+- Handling of fluctuations
+- Complexity of mechanism
+- Room for the mechanism and electrical component placement
+- Discreetness
+
+#### Option 1: Multiple Sizes (Industry Standard)
+Make multiple rings of different sizes.
+
+| Pros | Cons |
+|---|---|
+| • Slimmest: users get the smallest version of the ring that fits their finger<br>• Sensor stability should be a low concern, though there will be wiggle room for rotation<br>• No extra design needed to enable size switching | • Does not handle fluctuating finger sizes well<br>• Electronics must fit the smallest ID<br>• Electronics: component relative positions will (1) differ per size, (2) require multiple sizes of flexes to be built, or (3) require flexibility built into the flex<br>• Parts: many sizes will have to be made for eventual demos, increasing cost and variability in demos |
+
+#### Option 2: One Shell + Swappable Inserts
+One rigid shell holds the electronics, with a swappable TPU/silicone flexible sleeve insert inside.
+
+| Pros | Cons |
+|---|---|
+| • One electronics build; cheap to fit multiple sizes<br>• Insert could be made of a grippy flexible material to mitigate rotation and shifts<br>• Handles fluctuating size well | • Adds extra thickness to the ring for people with small fingers (less discreet)<br>• Components that touch the skin will need a window in the insert<br>• Insert retention mechanism will be small |
+
+#### Option 3: Open (C-Shaped) Ring
+The band can flex with a gap.
+
+| Pros | Cons |
+|---|---|
+| • One electronics build; cheap to fit multiple sizes<br>• Handles fluctuating size well<br>• No extra mechanical parts for retention | • Might still need a different sizing for drastically different finger sizes<br>• Gap can snag or pinch<br>• Constant stretching and closing might put stress on the electronics inside<br>• No full loop, so there is less space for component placement |
+
+#### Option 4: Open (C-Shaped) Ring with Slider
+Another option is to seal the gap by filling it with a slider that still holds electronics. Two concerns:
+1. The electronics in the slider will have to be designed to move with it.
+2. How to prevent ingress.
+
+*Note: the source notes for this option were incomplete (the pros/cons table has not been written yet).*
