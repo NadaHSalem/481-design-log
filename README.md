@@ -462,22 +462,22 @@ There is no way to push notifications from a phone to the glasses, so the demo n
 
 | #       | Action                                                                                                   | Owner   | Status |
 |---------|----------------------------------------------------------------------------------------------------------|---------|--------|
-| [M/D]-1 | Follow up with Raven (ask about realistic timeline, early units, background apps, and a texting app)     | Ryan    | Open   |
-| [M/D]-2 | Email VPG again to see if the team can borrow a Vision Pro                                               | Ben     | Open   |
-| [M/D]-3 | Document IMU testing                                                                                     | Shruthi | Open   |
-| [M/D]-4 | Look into TOF libraries for close-range detection                                                        | Akshaya | Open   |
-| [M/D]-5 | Look for a better TOF board                                                                              | Ryan    | Open   |
-| [M/D]-6 | Bring up optical flow ASAP (target: CP Thursday)                                                         | Akshaya | Open   |
-| [M/D]-7 | Order battery today                                                                                      | Ben     | Open   |
-| [M/D]-8 | Claim space for electrical components: rough component placement and FPC sizing                          | Ben     | Open   |
-| [M/D]-9 | Determine exact charging location and architecture, and identify the pad location on the FPC             | Ben     | Open   |
-| [M/D]-10 | Own the external charger                                                                                | Ben     | Open   |
-| [M/D]-11 | Look into a flashing adapter for the dev board and own the flashing jumper                              | Akshaya | Open   |
-| [M/D]-12 | Rent lockers from E2 and ask Paul about E7 lockers                                                      | Shruthi | Open   |
-| [M/D]-13 | Itemize costs in an Excel budget (fabrication, components, shipping, attrition)                         | Ben     | Open   |
-| [M/D]-14 | Fit for different fingers: build a rough finger data set; get Ryan MCO by end of Saturday.             | Ben     | Open   |
-| [M/D]-15 | Order 2 SOC dev boards                                                                                  | Ryan    | Open   |
-| [M/D]-16 | Order IMU and IMU dev board                                                                             | Ryan    | Open   |
+| 11/3-1 | Follow up with Raven (ask about realistic timeline, early units, background apps, and a texting app)     | Ryan    | Open   |
+| 11/3-2 | Email VPG again to see if the team can borrow a Vision Pro                                               | Ben     | Open   |
+| 11/3-3 | Document IMU testing                                                                                     | Shruthi | Open   |
+| 11/3-4 | Look into TOF libraries for close-range detection                                                        | Akshaya | Open   |
+| 11/3-5 | Look for a better TOF board                                                                              | Ryan    | Open   |
+| 11/3-6 | Bring up optical flow ASAP (target: CP Thursday)                                                         | Akshaya | Open   |
+| 11/3-7 | Order battery today                                                                                      | Ben     | Open   |
+| 11/3-8 | Claim space for electrical components: rough component placement and FPC sizing                          | Ben     | Open   |
+| 11/3-9 | Determine exact charging location and architecture, and identify the pad location on the FPC             | Ben     | Open   |
+| 11/3-10 | Own the external charger                                                                                | Ben     | Open   |
+| 11/3-11 | Look into a flashing adapter for the dev board and own the flashing jumper                              | Akshaya | Open   |
+| 11/3-12 | Rent lockers from E2 and ask Paul about E7 lockers                                                      | Shruthi | Open   |
+| 11/3-13 | Itemize costs in an Excel budget (fabrication, components, shipping, attrition)                         | Ben     | Open   |
+| 11/3-14 | Fit for different fingers: build a rough finger data set; get Ryan MCO by end of Saturday.             | Ben     | Open   |
+| 11/3-15 | Order 2 SOC dev boards                                                                                  | Ryan    | Open   |
+| 11/3-16 | Order IMU and IMU dev board                                                                             | Ryan    | Open   |
 
 ---
 
@@ -496,7 +496,7 @@ There is no way to push notifications from a phone to the glasses, so the demo n
 - Architecture diagram is complete ([diagram](https://drive.google.com/file/d/1rasPFIwLTYAvb3Ati4-BSTqSw8Frlvqo/view?usp=sharing)).
 - Look for potential implementation and edge cases from open-source architectures.
 - Additional implementation idea: use context and next-word prediction as weighting for "candidate extraction" in the Spectacles app.
-- The FDP requires the team to show "calculations". Nada will prepare for Thursday. Open question: should a PPT be created to formalize this?
+- The FDP requires the team to show calculations. Nada will prepare for Thursday. Open question: should a PPT be created to formalize this?
 - The implementation is based on AnySoftKeyboard, which has no copyright restrictions.
 - Triage might be best done on the ring if the ML core can be enabled. The IMU ML core appears to allow training and then uploading weights.
 
@@ -548,13 +548,7 @@ Numbers and calculations are needed for:
 - Tap detection: frequency and sampling time
 - Error and drift
 
-### Other
-- Work sessions?
-- The battery arrived.
-- The Thursday meeting is moved to 10:30 am.
-
 ### Open Questions
-- Should a PPT be created to formalize the FDP "calculations"?
 - How do solder mask and bump height affect the final FPC height?
 - Can the IMU ML core be enabled so triage runs on the ring?
 
@@ -686,4 +680,159 @@ Another option is to seal the gap by filling it with a slider that still holds e
 1. The electronics in the slider will have to be designed to move with it.
 2. How to prevent ingress.
 
-*Note: the source notes for this option were incomplete (the pros/cons table has not been written yet).*
+---
+
+> **Note on the entries below:** Added December 8, 2026 from the Final Design Report. Their dates are estimates, not recorded dates, and authors are inferred from team responsibilities.
+
+---
+
+## November 19, 2026: Sensing Architecture and Sensor Selection
+
+**Type:** Research
+**Author:** Ryan Scomazzon
+**Objective:** Select the sensor stack for finger pose and contact detection.
+
+### Findings
+- The problem splits into finger pose detection and surface contact detection, using only sensors at the base of the finger.
+- Computer vision was ruled out because of compute, battery size and latency.
+- Magnetic tracking (AuraRing) was rejected for form factor; acoustic sensing was rejected because reliability across surfaces is out of scope.
+- EMG and force sensing are poorly suited: the relevant muscles are in the forearm, and neighbouring fingers would disturb force sensors.
+
+### Decisions
+| Sensor | Primary purpose | Secondary purpose |
+|---|---|---|
+| Optical flow | Lateral movement | None |
+| IMU | Contact start and release | Movement sensing improvement |
+| ToF | Optical flow scaling | Contact release fusion |
+| Electrostatic (research, removable) | Finger curl | Contact sensing |
+
+---
+
+## November 23, 2026: Spectacles Lens and Swipe Decoding
+
+**Type:** Research
+**Author:** Nada Salem
+**Objective:** Define the host application and gesture-decoding pipeline.
+
+### Design
+- Platform: Snap Spectacles (2024 Developer Edition). Platform-independent decoding is kept separate from the UI.
+- Chat is emulated with a Gemini Live chatbot through the Remote Service Gateway.
+- The ring sends `OnFingerDown`, `OnFingerLift` and `OnRingSwipe`.
+- Path conditioning: exponential moving average, Ramer-Douglas-Peucker, resampling, then corner extraction (angle under 170°).
+- Decoding: filter about 40,000 words by start and end keys, score shape and direction, add start/end penalties and a frequency bonus, and keep the best three.
+- UI: hover, touch and swipe-trail indicators, editable text field and prediction bar.
+
+---
+
+## November 25, 2026: Firmware, Position Estimation and BLE Protocol
+
+**Type:** Research
+**Author:** Akshaya Thavakumar, Shruthi Kaushik, Nada Salem
+**Objective:** Define sensor processing, event detection and the ring-to-Spectacles packet.
+
+### Design
+- Sensors connect to the nRF54L15 over I2C. Invalid ToF and low-quality optical flow readings are excluded, and samples are time-aligned.
+- Dead reckoning: scale optical flow by height, compensate for rotation, rotate into the reference frame using the SFLP quaternion, then accumulate x and y.
+- Event priority: on-ring swipe (Qvar), then contact (valid ToF within 5 mm above contact distance for two samples, plus a recent tap), then lift (pitch threshold).
+- BLE: 10-byte notification with sequence, event type (`0x10` down, `0x20` lift, `0x30` ring swipe), length, x, y and elapsed time.
+
+### Future Work
+- Kalman filter for the second prototype.
+- Train the IMU ML core to recognize lifted and surface-down positions.
+
+---
+
+## November 26, 2026: ToF and Optical Flow Characterization
+
+**Type:** Testing
+**Author:** Akshaya Thavakumar
+**Objective:** Bring up and calibrate the ToF and optical flow sensors.
+
+### ToF (VL53L4CD)
+- Tested from 0 to 300 mm; the 50 to 300 mm points were used for the linear fit.
+- `d_cal = 1.07225 × d_meas − 26.762`
+- MAE improved from 13.17 to 3.41 mm and RMSE from 14.84 to 3.71 mm on the calibration data.
+
+### Optical Flow (PAT9125EL)
+- 10 manual trials per axis over a nominal 150 mm.
+- X: 2.7933 counts/mm (0.3580 mm/count). Y: 3.0793 counts/mm (0.3247 mm/count).
+
+### Open Questions
+- Does accuracy hold with a controlled fixture, at shorter distances and with sensor fusion?
+
+---
+
+## November 26, 2026: IMU and Qvar Characterization
+
+**Type:** Testing
+**Author:** Shruthi Kaushik
+**Objective:** Characterize IMU noise, bias and drift, and test gesture signals.
+
+### Results
+- Z acceleration: mean about 10.03 m/s², noise about ±0.01 m/s², no measurable drift.
+- Gyroscope angle random walk (as reported): about 3 (X, Y) and 1.5 (Z) deg/s/√s.
+- Pitch plateaus repeatable to about ±1°. Stationary roll and pitch drift under 0.02°/min.
+- Finger down reads about −4.5° to −5.5° and lifted about +1° to +3°; threshold −4°.
+- Qvar swipes: front-to-back peaks 280 to 365 mV (threshold +200 mV); back-to-front −370 to −400 mV (threshold −350 mV).
+- Remove baseline offsets in firmware at startup.
+
+---
+
+## November 27, 2026: Power and Thermal Analysis
+
+**Type:** Analysis
+**Author:** Ryan Scomazzon
+**Objective:** Check battery life and skin temperature against requirements.
+
+### Results
+- Current: 0.03765 mA idle and 10.35475 mA active (ToF at 10 Hz).
+- Battery life on 20 mAh: 531 h idle and 1.93 h active.
+- Maximum power 43.5 mW; estimated temperature rise 1.8 °C.
+
+---
+
+## November 30, 2026: Schematic and FPC Layout
+
+**Type:** Design
+**Author:** Ryan Scomazzon
+**Objective:** Complete the schematic and preliminary FPC layout.
+
+### Decisions
+- 4-layer, 0.2 mm FPC with 0.6 mm FR4 stiffeners; middle layers are ground and power.
+- Preliminary layout is 7 × 40 mm (earlier width estimate was 8 mm).
+- 0402 passives. Bulk capacitors raised from 2.2 to 4.7 µF and from 4.7 to 10 µF for DC bias derating.
+- Antenna keep-out on all layers, with an unpopulated pi matching network.
+- Mezzanine connector for flashing and debug charging; ESD protection only on the electrodes.
+
+---
+
+## December 2, 2026: Ring Sizing, Mounting and Enclosure
+
+**Type:** Design
+**Author:** Ben Ngo
+**Objective:** Choose sizing, mounting, sealing, window and material approaches.
+
+### Decisions
+- Target US sizes 4 to 15: hardware in US 7, 9 and 11, with a TPU liner for other sizes at demos.
+- Minimum bend radius 4.8 mm (24 × 0.2 mm).
+- Initial mounting by friction fit and minimal micro screws; sealing deprioritized.
+- Laser-cut acrylic optical windows; SLA resin shells.
+- Pogo pins to charging pads, keyed to prevent reversed polarity.
+- Rotation control: correct fit, orientation mark and a flat in the bore.
+
+---
+
+## December 3, 2026: FEA and Electrode Testing
+
+**Type:** Testing
+**Author:** Ben Ngo
+**Objective:** Check structural strength and compare electrode locations.
+
+### Results
+- 35 N press: 9 MPa peak in both stainless steel and ABS.
+- 1000 N top-down: 435 MPa (steel) and 423 MPa (ABS), above assumed yield; treated as an abuse case.
+- 1000 N sideways: 53 MPa (steel) and 52 MPa (ABS); the ABS value exceeds its assumed 30 MPa yield.
+- 1.5 m drop: 926 MPa (steel) and 41 MPa (ABS), both above assumed yield.
+- Hand-calculated yield loads: 118 N (Tough 2000), 88 N (ABS), 629 N (304 stainless).
+- Add fillets or local thickening at thin-wall corners.
+- Copper-tape rigs show clear Qvar spikes; electrode placement is still under study.

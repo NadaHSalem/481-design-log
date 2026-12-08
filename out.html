@@ -1,0 +1,1340 @@
+<h1>481 - Design Log Team #46</h1>
+<p>A chronological record of the team&#39;s design research, meetings, and decisions.</p>
+<blockquote>
+<p><strong>How to read this log:</strong> Each entry lists its type, an objective, the findings or discussion, and (where applicable) open questions and action items. Every action item has an <strong>Owner</strong>, listed by first name.</p>
+</blockquote>
+<hr>
+<h2>September 17, 2026: Swipe-to-Type Software Approach</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Nada Salem
+<strong>Objective:</strong> Identify a software approach for swipe-to-type and define the supporting development tooling.</p>
+<h3>Approach</h3>
+<p>Swipe-to-type is the main software problem for this project. Developing it from scratch would be too expensive, so the team will build on open-source implementations instead. Both classical and neural implementations exist, and the pros and cons of each will be weighed.</p>
+<table>
+<thead>
+<tr>
+<th>Implementation</th>
+<th>Type</th>
+<th>Approach</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/tribixbite/CleverKeys">CleverKeys</a></td>
+<td>Neural</td>
+<td>ONNX-based neural model to decipher gestures</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="https://github.com/florisboard/florisboard">FlorisBoard</a></td>
+<td>Classical</td>
+<td>Its own statistical gesture classifier</td>
+<td>Popular, but still in beta</td>
+</tr>
+<tr>
+<td><a href="https://github.com/AnySoftKeyboard/AnySoftKeyboard">AnySoftKeyboard</a></td>
+<td>Classical</td>
+<td>Geometric path-matching algorithm</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3>Required Adaptations</h3>
+<ul>
+<li>Most candidates are Android keyboard apps. Only the gesture-decoding algorithm is needed, so the rest of each app must be stripped away.</li>
+<li>Licensing must be checked: open source does not mean unrestricted. GPL-3.0, for example, has a copyleft requirement, while Apache-2.0 does not.</li>
+<li>The algorithms are complex and numerous, which makes selection difficult and costly to get wrong. An approach should be chosen only once the underlying algorithm is well understood, reusing existing work wherever possible.</li>
+</ul>
+<h3>Debugging GUI</h3>
+<ul>
+<li>A GUI for testing and debugging is needed as development progresses, and a good process should be established early.</li>
+<li>Proposed: a simple Python application built with PyQt. Nada has prior Qt experience.</li>
+<li>Requirements are still to be defined. Visual representation of data will help, especially for firmware tasks that may be disjointed from software development.</li>
+</ul>
+<h3>Symposium Website</h3>
+<p>Low priority, but recorded here so it is not forgotten as a software task.</p>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>9/17-1</td>
+<td>Understand the underlying swipe-to-type algorithms, then choose an approach</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/17-2</td>
+<td>Review licensing (e.g. GPL-3.0 copyleft vs. Apache-2.0) for each candidate repo</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/17-3</td>
+<td>Strip the gesture-decoding algorithm out of the Android keyboard apps</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/17-4</td>
+<td>Define requirements for the debugging setup</td>
+<td>Nada</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>9/17-5</td>
+<td>Build a simple PyQt debugging GUI</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/17-7</td>
+<td>Symposium website (low priority, later)</td>
+<td>Nada</td>
+<td>Open</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>September 17, 2026: Sensing Architecture Options</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Ryan Scomazzon
+<strong>Objective:</strong> Compare candidate sensing architectures for the ring and wristband form factors, and survey other form factors.</p>
+<h3>Ring</h3>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Risk level</th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Optical flow + time-of-flight (TOF) + IMU</td>
+<td>• Redundant data points for data fusion</td>
+<td>• Does not detect small movements of the distal finger joint<br>• Off-the-shelf optical flow sensors are not designed for close range, so a custom lens is required<br>• Difficult to detect when the finger is raised from the surface<br>• Only works on surfaces with a lot of detail</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+<tr>
+<td>IMU + flex detection</td>
+<td>• Accurate representation of distal movement</td>
+<td>• High drift expected when using only the IMU for yaw<br>• No muscles are in the finger, so ECG cannot be used for flex<br>• A force-sensor approach would have a lot of noise from other movements</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Thumb ring camera</td>
+<td>• Absolute reference point minimizes drift<br>• Versatile</td>
+<td>• Computer vision (CV) requires external compute and introduces latency from bandwidth limitations</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3>Wristband</h3>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Risk level</th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ultrasonic/TOF triangulation + IMU for tap detection</td>
+<td>• Self-contained<br>• Likely accurate position</td>
+<td>• Signal may reflect off the skin or detect too high a point on the finger<br>• Cannot detect release in the same spot as a tap</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Mouse sensor on skin to detect deformation directly under the wristband</td>
+<td>• Self-contained<br>• Can detect finger release if the finger has moved</td>
+<td>• Likely difficult to differentiate strong close and near-far movements (possibly acceptable)<br>• Cannot detect release in the same spot as a tap</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AC phase shift detection</td>
+<td>• Very accurate</td>
+<td>• Needs a ring<br>• May be difficult to implement</td>
+<td>TBD</td>
+<td><a href="https://www.youtube.com/watch?v=9hu8MNuvCHE">Demo video</a></td>
+</tr>
+<tr>
+<td>Camera facing the wrist</td>
+<td>• Self-contained<br>• High accuracy<br>• Versatile</td>
+<td>• Excess compute needed for CV<br>• Bandwidth limitations introduce latency for offboard compute</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Neural band detecting pitch and yaw of the index finger with ECG</td>
+<td>• As intuitive as a ring</td>
+<td>• Less direct sensors, so reading the data may be difficult</td>
+<td>TBD</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3>AC Phase Shift: Reference Paper</h3>
+<p>The approach is based on <a href="https://modernmobile.cs.washington.edu/docs/skintrack.pdf">SkinTrack</a>.</p>
+<ul>
+<li>The authors achieved an average error of about 7 mm. Even reaching within 50% of that (about 10 mm error) would not be good enough for our purposes.</li>
+<li>They used the AD8302 phase comparator.</li>
+<li>Issues they noted:<ul>
+<li>Accuracy changes throughout the day.</li>
+<li>Pushing harder registers as motion.</li>
+<li>An ML model was used to get positions, though fairly reliable classical relations were also found.</li>
+</ul>
+</li>
+<li>Phase shift finger detection experiments are planned; results will be documented.</li>
+</ul>
+<h3>Other Form Factors</h3>
+<ul>
+<li><strong>Tablet in pocket:</strong> interaction through fabric.</li>
+<li><strong>Inside-out glasses tracking:</strong> finger contact detection would be very difficult, and line-of-sight issues are likely.</li>
+<li><strong>Gaze-based eye tracking:</strong> not discreet; users would look very odd.</li>
+</ul>
+<h3>Open Questions</h3>
+<ul>
+<li>Can skin deformation, sensed optically, be used for pitch detection?</li>
+</ul>
+<hr>
+<h2>September 20, 2026: IMU Research</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Akshaya
+<strong>Objective:</strong> Shortlist candidate IMUs for the ring.</p>
+<h3>Candidate Parts</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Axes</th>
+<th>Key features</th>
+<th>Price</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bosch BMI270</td>
+<td>6-axis (accelerometer + gyroscope, capturing acceleration and rotation)</td>
+<td>• Small<br>• Power efficient</td>
+<td>$6.61</td>
+<td><a href="https://www.digikey.ca/en/products/detail/bosch-sensortec/BMI270/9974486">DigiKey</a></td>
+</tr>
+<tr>
+<td>STMicroelectronics LSM6DSV16X</td>
+<td>6-axis (accelerometer + gyroscope)</td>
+<td>• Embedded machine-learning core runs motion recognition and event detection inside the IMU, cutting host processing and power<br>• Basic tap or motion detection runs on the chip without waking the main microcontroller</td>
+<td>$8.98</td>
+<td><a href="https://www.digikey.ca/en/product-highlight/s/stmicroelectronics/lsm6dsv16x-inemo-3-axis-accelerometer-and-gyroscope">DigiKey</a></td>
+</tr>
+</tbody></table>
+<h3>Open Questions</h3>
+<ul>
+<li>Is on-chip tap and motion detection (without waking the main microcontroller) something the design needs?</li>
+</ul>
+<hr>
+<h2>September 22, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting
+<strong>Objective:</strong> Settle IP handling and housekeeping, and narrow down how to detect touch and fingertip position for the ring.</p>
+<h3>IP</h3>
+<ul>
+<li>Groups have patented after the symposium before. However, a project that is publicly disclosed before a patent is filed creates a legal loophole risk.</li>
+</ul>
+<h3>Housekeeping</h3>
+<ul>
+<li>A separate private GitHub repo will hold private code.</li>
+<li>WARG is running a sensor fusion event series on September 22 at 8 pm (E7 5343).</li>
+</ul>
+<h3>Touch Detection</h3>
+<ul>
+<li>The IMU can pick up vibrations, but it is unclear how to detect the finger leaving the skin surface.</li>
+<li>Candidate ways to determine whether a touch registered:<ul>
+<li>Wristband-to-ring AC implementation</li>
+<li>A software check for whether a word is completed</li>
+<li>Muscle actuation and blood flow changes in the finger during touch</li>
+</ul>
+</li>
+<li>Optical flow sensors are mostly designed for 8 cm or more, so the lens would have to be replaced.</li>
+</ul>
+<h3>Fingertip Sensing Modes</h3>
+<ul>
+<li>Infrared to detect the fingertip.</li>
+<li>Ultrasonic to detect the fingertip.</li>
+</ul>
+<h3>Software</h3>
+<ul>
+<li>Look into what bigger companies are using.</li>
+<li>Implement on a trackpad as a proof of concept.</li>
+</ul>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>9/22-1</td>
+<td>Set up a separate private GitHub repo for private code</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/22-2</td>
+<td>Investigate muscle actuation and blood flow changes during touch</td>
+<td>Ben</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/22-3</td>
+<td>Look into what bigger companies are using for software</td>
+<td>Unassigned</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>9/22-4</td>
+<td>Implement on a trackpad as a proof of concept</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/22-5</td>
+<td>Think of DOEs to test what is viable for the ring</td>
+<td>Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/22-6</td>
+<td>Trial the FIGlab implementation</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>9/22-7</td>
+<td>Test with a drawing tablet</td>
+<td>Shruthi</td>
+<td>Closed</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>September 24, 2026: Finger Biomechanics Research</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Ben Ngo
+<strong>Objective:</strong> Evaluate whether finger anatomy supports blood-flow-based tap detection, and identify alternative ways to track contact.</p>
+<h3>Hand Anatomy</h3>
+<p>Each finger has distal, middle, and proximal phalanges.</p>
+<h3>Blood Flow Tracking for Finger Tap</h3>
+<p>Blood flow tracking is unlikely to work, for two reasons:</p>
+<ol>
+<li>Blood flow changes are mostly contained in the distal capillaries, so a change in the proximal phalanx is unlikely.</li>
+<li>People will likely tap with the tip of the finger, which means contact at the nail as well.</li>
+</ol>
+<h3>Alternative Contact Tracking</h3>
+<ul>
+<li>Capacitive touch on the side of the ring for a &quot;writing mode&quot;.</li>
+<li>Capacitive touch on the side of the ring (similar to wireless earbud controls) could also provide backspace, undo, and other commands.</li>
+<li>The input may not need to be tapping a surface at all. Touching the index finger and thumb together could serve as the input.</li>
+</ul>
+<hr>
+<h2>September 24, 2026: Tracking Finger Position in 3D Space</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Ben Ngo
+<strong>Objective:</strong> Outline how to track the general position of the fingertip in 3D space.</p>
+<h3>Approach</h3>
+<ul>
+<li>An IMU provides the general position tracking.</li>
+<li>Candidate methods for tracking the fingertip relative to the ring:<ul>
+<li>Optical flow</li>
+<li>TOF</li>
+<li>Ultrasonic</li>
+</ul>
+</li>
+</ul>
+<h3>Open Questions</h3>
+<ul>
+<li>How should fingertip position be mapped to an algorithm that detects handwriting?</li>
+<li>How should the system calibrate to a surface used as a keyboard, especially one that is not flat (e.g. the hand)?</li>
+</ul>
+<h3>Timeline</h3>
+<ul>
+<li>2D tracking of the fingertip in a larger form factor by EOT.</li>
+</ul>
+<hr>
+<h2>September 29, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting
+<strong>Objective:</strong> Prepare the requirements presentation, compare battery options, and review finger tracking and IMU choices.</p>
+<h3>Presentation</h3>
+<ul>
+<li>Open question: is there a minimum displacement criterion?</li>
+<li>Criteria and constraints need to be separated and cleaned up.</li>
+<li><strong>Criteria:</strong><ul>
+<li>Accuracy vs. precision on the keyboard</li>
+<li>Resolution, tuned down to 0.5 mm, with the usable range cleaned up</li>
+</ul>
+</li>
+<li>The presentation is on September 30 at 4 pm.</li>
+</ul>
+<h3>Software</h3>
+<ul>
+<li>Test the feel of a drawing tablet for swipe-to-type.</li>
+</ul>
+<h3>Battery</h3>
+<ul>
+<li>Candidate: a 3.7 V, 20 mAh special-shaped cell (UFine UFX0947-13; datasheet on ufinebattery.com).</li>
+<li>Other suppliers to consider: LiPol (smart ring LiPo), UFine (curved batteries), lipobattery.us.</li>
+<li>Grepow can go down to a minimum order quantity (MOQ) of 5, but shipping is expensive.</li>
+</ul>
+<h3>Finger Tracking</h3>
+<p>The preferred stack will be chosen at the next weekly meeting.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Strain sensors on the phalanges</td>
+<td>Sideways motion could also trigger the strain sensor. Possibly manageable with sensor fusion plus a pressure sensor.</td>
+</tr>
+<tr>
+<td>Force myography (FMG) and pressure sensing</td>
+<td>To investigate</td>
+</tr>
+<tr>
+<td>Optical sensor tracking the skin surface</td>
+<td>A mouse is needed for prototyping, but there is no compatible dongle</td>
+</tr>
+<tr>
+<td>Acoustics</td>
+<td>Reference: Ring-a-Pose (ACM, 10.1145/3699741)</td>
+</tr>
+<tr>
+<td>Light sensor to the fingertip</td>
+<td>To investigate</td>
+</tr>
+</tbody></table>
+<h3>IMU</h3>
+<ul>
+<li>Two candidate parts. Size and power efficiency should be about the same for both.</li>
+<li>The STM part has embedded AI, with basic tap and motion detection and state machine logic on the chip.</li>
+<li>A 9-axis IMU lets the magnetometer correct for drift.</li>
+<li>Open questions: what sampling rate is targeted, and what is the power efficiency?</li>
+</ul>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>9/29-1</td>
+<td>Test the feel of a drawing tablet for swipe-to-type</td>
+<td>Nada</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/29-2</td>
+<td>Clean up criteria vs. constraints</td>
+<td>All</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/29-4</td>
+<td>Add a slide on the main approaches</td>
+<td>Ben</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>9/29-5</td>
+<td>Revisit finger tracking and choose a preferred stack</td>
+<td>All</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>9/29-6</td>
+<td>Find out what the STM embedded AI does and whether it saves compute power</td>
+<td>All</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>9/29-7</td>
+<td>Keep investigating the IMU: power efficiency, sampling rate, 9-axis</td>
+<td>All</td>
+<td>Open</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>October 8, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting
+<strong>Objective:</strong> Rework the requirements and assign sections of the PDP.</p>
+<h3>Terminology</h3>
+<ul>
+<li><strong>Objective:</strong> what is ideal (want).</li>
+<li><strong>Constraint:</strong> whether a solution is viable (need).</li>
+<li><strong>Criteria:</strong> which option is better (compare, via the decision matrix).</li>
+</ul>
+<h3>Open Questions on Requirements</h3>
+<ul>
+<li>Do constraints have to be quantifiable? Is safety a constraint?</li>
+<li>Can a parameter be an objective, with a stricter value of the same parameter as a constraint? For example, a 0.5 cm resolution objective vs. a 1 cm resolution constraint. An example should be added to clarify.</li>
+<li>Should the PDP restate the motivation and background? Probably yes.</li>
+<li>Why not put all objectives in the criteria? So far only the most important ones were included.</li>
+<li>How should requirements be defined across form factors?<ul>
+<li>A high-level decision matrix for the general solution (ring vs. watch vs. eye tracking) looks very different from one for the technology within a solution (sensing types).</li>
+<li>Precision and accuracy depend heavily on the solution and input scheme chosen.</li>
+<li>Are we expected to compare general solutions or implementations, and which is requested for the ring?</li>
+</ul>
+</li>
+</ul>
+<h3>IMU Progress</h3>
+<ul>
+<li>An Arduino and IMU were picked up. Lockers are available in E2 (rent from EngSoc, $10 deposit).</li>
+<li>The IMU cannot distinguish a moving finger from a rotating body.</li>
+<li>Option: use an IMU with an onboard processor that performs sensor fusion and noise filtering. Its power consumption is still being checked.</li>
+</ul>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10/8-1</td>
+<td>Write PDP: Introduction &amp; Need Identification (incorporate feedback)</td>
+<td>Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/8-2</td>
+<td>Write PDP: Problem Definition, Objectives, Constraints, and Criteria</td>
+<td>Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/8-3</td>
+<td>Write PDP: Alternate Design Solutions and Design Selection Matrix</td>
+<td>All</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/8-4</td>
+<td>Write PDP: Patent Review</td>
+<td>Nada, Shruthi, Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/8-5</td>
+<td>Write PDP: Project Timeline</td>
+<td>Ben</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/8-6</td>
+<td>Prepare PDP: Quality of Presentation</td>
+<td>All</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/8-7</td>
+<td>Check the power consumption of the IMU with an onboard processor</td>
+<td>Akshaya, Shruthi</td>
+<td>Closed</td>
+</tr>
+</tbody></table>
+<h2>October 14, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting<br><strong>Objective:</strong> Review sensor and battery procurement, clarify PDP requirements and design selection expectations, and finalize presentation responsibilities.</p>
+<h3>Sensor Research and Procurement</h3>
+<p>An Instagram creator&#39;s finger-tracking project was identified as a useful reference for the team to review. She initially experimented with an IMU but appears to have abandoned that approach. Reverse-searching her resources led to an optical flow sensor.</p>
+<p>Current sensor procurement plans:</p>
+<ul>
+<li><strong>Optical flow:</strong> Purchase a sensor from AliExpress.</li>
+<li><strong>TOF:</strong> Borrow a time-of-flight sensor from MES rather than purchasing one. The sensor was already signed out, so availability needs to be checked in person. Infrared and ultrasonic alternatives are also available.</li>
+<li><strong>IMU:</strong> Continue using the IMU already obtained from MES. Although its chip is end-of-life (EOL), purchasing a replacement is not yet necessary.</li>
+</ul>
+<p>Additional sensor purchases can be deferred while the team evaluates the components available through MES.</p>
+<h3>Battery Research</h3>
+<ul>
+<li><strong>AliExpress:</strong> The closest suitable battery found has a capacity of 15 mAh.</li>
+<li><strong>Specialty supplier:</strong> Minimum order quantity (MOQ) is 5 units, with a fixed shipping cost.</li>
+<li><strong>Group purchasing:</strong> Mahir&#39;s group may also be interested in small batteries, potentially allowing the teams to share shipping costs.</li>
+</ul>
+<h3>PDP Requirements Clarifications</h3>
+<p><strong>Objectives, Constraints, and Criteria</strong></p>
+<ul>
+<li>Constraints do not all need to be quantifiable. Qualitative constraints, such as ergonomics and material safety, should still be included.</li>
+<li>Avoid defining the same parameter as both an objective and a constraint using different thresholds (e.g., 1-hour battery life as an objective and 5-hour battery life as a constraint).</li>
+<li>Such parameters should instead be placed under constraints or used as evaluation criteria.</li>
+<li>Objectives may also be included as criteria in the design selection matrix.</li>
+</ul>
+<p><strong>Design Selection Matrix</strong></p>
+<ul>
+<li>At least three alternative design solutions must be considered in the PDP.</li>
+<li>The comparison can remain at a high level; detailed technical decisions about individual sensors are not required.</li>
+<li>A high-level comparison may limit the ability to evaluate technical requirements, since different form factors (e.g., ring vs. wristband) may have different requirements.</li>
+<li>Evaluation criteria should be measurable where possible. Examples include:<ul>
+<li>Ease of use, approximated by the number of components.</li>
+<li>Bill of materials (BOM) cost.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Presentation</strong></p>
+<ul>
+<li>Slides from previous presentations may be reused.</li>
+<li>The Introduction and Need Identification section can build on previous work, incorporating feedback and reducing unnecessary detail.</li>
+<li>Strong evidence supporting the need for the project should be retained.</li>
+</ul>
+<h3>PDP Responsibilities</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Weight</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Introduction &amp; Need Identification</td>
+<td>20%</td>
+<td>Ryan</td>
+</tr>
+<tr>
+<td>Problem Definition, Objectives, Constraints, and Criteria</td>
+<td>20%</td>
+<td>Akshaya</td>
+</tr>
+<tr>
+<td>Alternate Design Solutions and Design Selection Matrix</td>
+<td>20%</td>
+<td>Ben, Akshaya</td>
+</tr>
+<tr>
+<td>Patent Review</td>
+<td>20%</td>
+<td>Nada, Shruthi, Ryan</td>
+</tr>
+<tr>
+<td>Project Timeline</td>
+<td>5%</td>
+<td>Ben</td>
+</tr>
+<tr>
+<td>Quality of Presentation</td>
+<td>15%</td>
+<td>All</td>
+</tr>
+</tbody></table>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10/14-1</td>
+<td>Review the Instagram creator&#39;s finger-tracking project and resources</td>
+<td>All</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-2</td>
+<td>Purchase an optical flow sensor from AliExpress</td>
+<td>Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-3</td>
+<td>Visit MES to check TOF sensor availability and investigate infrared/ultrasonic alternatives</td>
+<td>Shruthi</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>10/14-4</td>
+<td>Prepare PDP: Introduction &amp; Need Identification, incorporating previous feedback</td>
+<td>Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-5</td>
+<td>Prepare PDP: Problem Definition, Objectives, Constraints, and Criteria</td>
+<td>Akshaya</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-6</td>
+<td>Prepare PDP: Alternate Design Solutions and Design Selection Matrix</td>
+<td>Ben, Akshaya</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-7</td>
+<td>Prepare PDP: Patent Review</td>
+<td>Nada, Shruthi, Ryan</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-8</td>
+<td>Prepare PDP: Project Timeline</td>
+<td>Ben</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>10/14-9</td>
+<td>Finalize PDP presentation slides and review presentation quality</td>
+<td>All</td>
+<td>Closed</td>
+</tr>
+</tbody></table>
+<h2>October 21, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting<br><strong>Objective:</strong> Prepare for PDP presentation.</p>
+<p>Not much to report here, besides rehersal for PDP on the 22nd. Await feedback from instructors and peers to move forward.</p>
+<hr>
+<h2>November 3, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting<br><strong>Objective:</strong> Down-select the microcontroller, decide the demo approach, review sensor progress, and assign component orders and advisor meeting prep.</p>
+<h3>Microcontroller</h3>
+<ul>
+<li>A microcontroller is needed regardless, so the team will buy the dev board for it.</li>
+<li><strong>ESP:</strong> Ruled out. It has Wi-Fi and is a significant power draw.</li>
+<li><strong>Nordic:</strong> Current down-select.</li>
+</ul>
+<h3>Software and Demo</h3>
+<p>There is no way to push notifications from a phone to the glasses, so the demo needs a workaround. Options considered:</p>
+<ul>
+<li>Screen mirror from the phone.</li>
+<li><strong>Build an app that emulates a conversation, with an AI chatbot to respond.</strong></li>
+<li>Figure out a way to push notifications from the phone to the glasses (hardest).</li>
+<li>Use Raven glasses instead, which supports push notifications natively.</li>
+</ul>
+<p><strong>Conclusion:</strong> Continue developing for Snap Spectacles with the AI chatbot app.</p>
+<h3>Sensors</h3>
+<p><strong>Time-of-flight (TOF)</strong></p>
+<ul>
+<li>The TOF sensor works.</li>
+<li>Close range currently reads as invalid.</li>
+<li>A better alternative should be investigated.</li>
+</ul>
+<p><strong>Optical flow</strong></p>
+<ul>
+<li>Not yet initiated.</li>
+</ul>
+<p><strong>IMU (Shruthi)</strong></p>
+<ul>
+<li>Tap detection is plausible.</li>
+<li>X/Y detection is difficult without another sensor to correct drift. Only the gyro was used, so results were fairly inaccurate.</li>
+</ul>
+<p><strong>IMU (Ryan)</strong></p>
+<ul>
+<li>The IMU on the dev board is obsolete.</li>
+<li>An OTS IMU was picked instead (about $9 per component):<ul>
+<li>Low-power mode that allows a tap-detection interrupt</li>
+<li>Built-in capacitive touch processor</li>
+<li>Onboard processor for AI</li>
+<li>Not very power hungry</li>
+<li>Capable, but the datasheet is complicated</li>
+</ul>
+</li>
+</ul>
+<h3>Electrical Architecture</h3>
+<ul>
+<li><strong>Module:</strong> nRF chip.</li>
+<li><strong>Bus:</strong> I2C. It uses fewer wires, and higher speed is probably not needed.</li>
+<li><strong>External charger:</strong> Ben owns it.</li>
+</ul>
+<h3>Charging Mating</h3>
+<ul>
+<li>Option: power on the outside, ground on the inside.</li>
+<li>Exact charging location and architecture still need to be determined, including the pad location on the FPC.</li>
+</ul>
+<h3>Battery</h3>
+<ul>
+<li>Open question: is a fuel gauge chip needed to detect battery charge and capacity?</li>
+</ul>
+<h3>Flashing</h3>
+<ul>
+<li>The ring&#39;s FPC will have exposed ZIF fingers.</li>
+<li>An interface is needed from the FPC to the dev board.</li>
+<li>Akshaya owns the flashing jumper. Candidate parts:<ul>
+<li><a href="https://www.digikey.ca/en/products/detail/nordic-semiconductor-asa/NRF54L15-DK/25601516">Nordic nRF54L15-DK</a></li>
+<li><a href="https://www.digikey.ca/en/products/detail/tag-connect-llc/TC2050-IDC-NL/2605367">Tag-Connect TC2050-IDC-NL</a></li>
+<li><a href="https://www.aliexpress.com/item/1005006070515937.html">AliExpress listing 1</a></li>
+<li><a href="https://www.aliexpress.com/item/1005006970596333.html">AliExpress listing 2</a></li>
+</ul>
+</li>
+</ul>
+<h3>Purchasing</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Details</th>
+<th>Owner</th>
+<th>Timing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC dev board</td>
+<td>~$70 each, order 2</td>
+<td>Ryan</td>
+<td>Now</td>
+</tr>
+<tr>
+<td>SOC modules</td>
+<td>~$4.70 each; marketplace product; order ~10 eventually</td>
+<td>n/a</td>
+<td>Hold off for now</td>
+</tr>
+<tr>
+<td>IMU and IMU dev board</td>
+<td>n/a</td>
+<td>Ryan</td>
+<td>Now</td>
+</tr>
+<tr>
+<td>Batteries</td>
+<td>n/a</td>
+<td>Ben</td>
+<td>Order today</td>
+</tr>
+<tr>
+<td>TOF dev board</td>
+<td>Maybe</td>
+<td>n/a</td>
+<td>Not needed right now</td>
+</tr>
+</tbody></table>
+<h3>Budget</h3>
+<ul>
+<li>Ben will itemize costs in an Excel budget.</li>
+<li>Rough per-unit assumptions: $120 for fabrication, plus component costs (~$50 per board), plus shipping.</li>
+<li>Factor in attrition.</li>
+</ul>
+<h3>Open Questions</h3>
+<ul>
+<li>Is a fuel gauge chip needed for battery capacity detection?</li>
+<li>Can the TOF sensor be made to work at close range, or is a different sensor needed?</li>
+<li>How can the glasses receive phone notifications beyond the demo workaround?</li>
+</ul>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>[M/D]-1</td>
+<td>Follow up with Raven (ask about realistic timeline, early units, background apps, and a texting app)</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-2</td>
+<td>Email VPG again to see if the team can borrow a Vision Pro</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-3</td>
+<td>Document IMU testing</td>
+<td>Shruthi</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-4</td>
+<td>Look into TOF libraries for close-range detection</td>
+<td>Akshaya</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-5</td>
+<td>Look for a better TOF board</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-6</td>
+<td>Bring up optical flow ASAP (target: CP Thursday)</td>
+<td>Akshaya</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-7</td>
+<td>Order battery today</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-8</td>
+<td>Claim space for electrical components: rough component placement and FPC sizing</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-9</td>
+<td>Determine exact charging location and architecture, and identify the pad location on the FPC</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-10</td>
+<td>Own the external charger</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-11</td>
+<td>Look into a flashing adapter for the dev board and own the flashing jumper</td>
+<td>Akshaya</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-12</td>
+<td>Rent lockers from E2 and ask Paul about E7 lockers</td>
+<td>Shruthi</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-13</td>
+<td>Itemize costs in an Excel budget (fabrication, components, shipping, attrition)</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-14</td>
+<td>Fit for different fingers: build a rough finger data set; get Ryan MCO by end of Saturday.</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-15</td>
+<td>Order 2 SOC dev boards</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>[M/D]-16</td>
+<td>Order IMU and IMU dev board</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>November 17, 2026: Weekly Meeting</h2>
+<p><strong>Type:</strong> Meeting
+<strong>Objective:</strong> Review IMU/electrode, software, ToF, electrical and mechanical progress, and set the FPC critical path and priorities ahead of Thursday&#39;s checkpoint.</p>
+<h3>IMU + Electrodes (Shruthi)</h3>
+<ul>
+<li>The nRF SDK setup takes a very long time.</li>
+<li>Accelerometer and gyroscope data can be read.</li>
+<li>Tap detection register: it could read something, but sensitivity is off. Next step is to try different tap detection configurations.</li>
+<li>Will try reading electrode voltage tonight, and visualize electrode change vs. finger change.</li>
+</ul>
+<h3>Software (Nada)</h3>
+<ul>
+<li>Architecture diagram is complete (<a href="https://drive.google.com/file/d/1rasPFIwLTYAvb3Ati4-BSTqSw8Frlvqo/view?usp=sharing">diagram</a>).</li>
+<li>Look for potential implementation and edge cases from open-source architectures.</li>
+<li>Additional implementation idea: use context and next-word prediction as weighting for &quot;candidate extraction&quot; in the Spectacles app.</li>
+<li>The FDP requires the team to show calculations. Nada will prepare for Thursday. Open question: should a PPT be created to formalize this?</li>
+<li>The implementation is based on AnySoftKeyboard, which has no copyright restrictions.</li>
+<li>Triage might be best done on the ring if the ML core can be enabled. The IMU ML core appears to allow training and then uploading weights.</li>
+</ul>
+<h3>ToF (Akshaya)</h3>
+<ul>
+<li>A new ToF sensor is being bought.</li>
+<li>Resolution at close range is still not very precise, but good enough to detect the delta for lifts and jolts in a tap.</li>
+<li>ToF is needed so optical flow can correct angular measurements. Optical flow is effectively a camera looking at an angle, and the ToF converts angular distance to linear distance.</li>
+<li>Potentially use 2 optical flow sensors, though this might not work.</li>
+</ul>
+<h3>Software Checkpoint (CP)</h3>
+<ul>
+<li>Ring sensing architecture CP (master): 11/19.<ul>
+<li>Fuse sensors into x, y positions.</li>
+<li>Determine how to sense tap, swipe, and lift.</li>
+</ul>
+</li>
+<li>Priority order:<ol>
+<li>Electrodes</li>
+<li>Prof meeting</li>
+<li>Software architecture</li>
+</ol>
+</li>
+</ul>
+<h3>Electrical</h3>
+<ul>
+<li>Board rev 1 is done, with initial dimensions.</li>
+<li>Changes to make: component-to-component tolerances.</li>
+<li>The SoC region might have to increase.</li>
+</ul>
+<h3>Mechanical</h3>
+<ul>
+<li>Initial fitting of FPC rev 1 into the ring: some changes are needed. The flex is a little too long at the moment, but a compromise is probably possible.</li>
+<li>Open question: how do solder mask and bump height affect the final FPC height?</li>
+<li>CP for Thursday.</li>
+<li>FEA for the flex and bends.</li>
+<li>Mounting of the IMU and optical flow for development.</li>
+<li>To do before shipping the electrical design:<ul>
+<li>Exposed pads opening</li>
+<li>Mounting solutions</li>
+</ul>
+</li>
+<li>Increase the ring size, see how that works, and print a prototype.</li>
+<li>Send new bend regions between rigids to Ryan.</li>
+<li>Potential solution to reduce the size of the debug connector: 0.1 stiffener + 0.2 board folded over for flashing.</li>
+</ul>
+<h3>FPC Critical Path</h3>
+<ul>
+<li>Ryan to pitch new stiffener outlines; Ben to report back on how much space is needed between each module.</li>
+<li>Ben to pitch new ring sizes with the current FPC. By Thursday the team can see whether it is satisfied. If not:<ol>
+<li>Move the IMU placement.</li>
+<li>Remove the LED and change the mezzanine connector to a ZIF, folded (potentially on the side).</li>
+</ol>
+</li>
+<li>Ben to analyze room for folding pads and thicknesses (potentially 0.1 + 0.2).</li>
+<li>Ben to check mounting solutions, the connection to the electrodes, and charging contacts.</li>
+<li>Shruthi to test electrode and IMU alignment.</li>
+<li>Ben to help finish the outline by Tuesday 11/24; Ryan to aim to finish routing by 11/29.</li>
+</ul>
+<h3>FDP / Prof Meetings</h3>
+<p>Numbers and calculations are needed for:</p>
+<ul>
+<li>Tap detection: frequency and sampling time</li>
+<li>Error and drift</li>
+</ul>
+<h3>Other</h3>
+<ul>
+<li>Work sessions?</li>
+<li>The battery arrived.</li>
+<li>The Thursday meeting is moved to 10:30 am.</li>
+</ul>
+<h3>Open Questions</h3>
+<ul>
+<li>How do solder mask and bump height affect the final FPC height?</li>
+<li>Can the IMU ML core be enabled so triage runs on the ring?</li>
+</ul>
+<h3>Action Items</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Owner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>11/17-1</td>
+<td>Try reading and visualize electrode readings tonight</td>
+<td>Shruthi</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-2</td>
+<td>Characterize the IMU</td>
+<td>Shruthi</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-3</td>
+<td>Characterize optical flow and ToF</td>
+<td>Akshaya</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-4</td>
+<td>Get expertise for sensors by 11/19</td>
+<td>Shruthi, Akshaya</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-5</td>
+<td>Prepare calculations for the FDP (Thursday)</td>
+<td>Nada</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-6</td>
+<td>Discuss and send initial FPC changes to Ryan</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-7</td>
+<td>Pitch new stiffener outlines</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-8</td>
+<td>Report back on how much space is needed between each module</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-9</td>
+<td>Pitch new ring sizes with the current FPC (by Thursday)</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-10</td>
+<td>Analyze room for folding pads and thicknesses (potentially 0.1 + 0.2)</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-11</td>
+<td>Check mounting solutions</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-12</td>
+<td>Design the connection to the electrodes</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-13</td>
+<td>Design the charging contacts</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-14</td>
+<td>Test electrode and IMU alignment</td>
+<td>Shruthi</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-15</td>
+<td>Help finish the FPC outline by 11/24</td>
+<td>Ben</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>11/17-16</td>
+<td>Finish FPC routing by 11/29</td>
+<td>Ryan</td>
+<td>Open</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>November 18, 2026: Ring Hardware Component Sizing and Clearances</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Ryan Scomazzon
+<strong>Objective:</strong> Estimate component sizes and clearances for the ring hardware, as the first step in the hardware design. Builds on the current electrical architecture (<a href="https://www.notion.so/Elec-3e2121da43ca80bdaf99ff8ec58bd10a?pvs=21">Elec</a>).</p>
+<h3>General Flex Dimensions</h3>
+<ul>
+<li>Width: 8 mm.</li>
+<li>2-3 layer flex:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Stackup</th>
+<th>Total thickness</th>
+<th>Breakdown</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2L estimate</td>
+<td>104 µm</td>
+<td>55 µm CVL, 24 µm Cu, 25 µm PI</td>
+</tr>
+<tr>
+<td>3L estimate</td>
+<td>166 µm</td>
+<td>27.5 µm CVL, 12 µm Cu, 25 µm PI</td>
+</tr>
+</tbody></table>
+<h3>Main Modules</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Part</th>
+<th>Footprint</th>
+<th>Space to account for</th>
+<th>Main concerns</th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IMU</td>
+<td>LSM6DSV16X</td>
+<td>2.5 × 3 × 0.83 mm</td>
+<td>4.6 × 4.9 mm around the IMU. Requires two 0201 or 0402 caps along one edge, and no vias or traces below the package.</td>
+<td>• Must be securely mounted to prevent added noise in measurements<br>• Must be mounted on the side of the ring to accommodate the interface for capacitive tap detection; the enclosure must also support it</td>
+<td><a href="https://www.st.com/resource/en/datasheet/lsm6dsv16x.pdf">Datasheet</a></td>
+</tr>
+<tr>
+<td>Optical flow</td>
+<td>PAT9125EL</td>
+<td>3.5 × 3.2 × 1.0 mm</td>
+<td>4.8 × 6.7 mm. Requires 5 caps; the 10 µF caps are most likely 0402.</td>
+<td>• Should face exactly downwards, since any shifting could cause warping<br>• Needs an optical window, fixed relative to the outer shell</td>
+<td><a href="https://www.epsglobal.com/Media-Library/EPSGlobal/Products/files/pixart/PAT9125EL-TKITPAT9125EL-TKMT.pdf?ext=.pdf">Datasheet</a></td>
+</tr>
+<tr>
+<td>ToF</td>
+<td>VL53L4CD</td>
+<td>4.4 × 2.4 × 1 mm</td>
+<td>7.1 × 4.0 mm</td>
+<td>• Cannot face straight down, since that direction is occupied by the optical flow sensor. Not ideal, but the angle can be derived. It should still point as far down as possible, at an easily derivable angle<br>• Needs an optical window</td>
+<td><a href="https://www.lcsc.com/datasheet/C3178291.pdf">Datasheet</a>, <a href="https://www.st.com/en/imaging-and-photonics-solutions/vl53l4cd.html#cad-resources">Cover window dimensions</a></td>
+</tr>
+<tr>
+<td>SoC module</td>
+<td>HJ-N54_SIP-L15 (chip: nRF54L15)</td>
+<td>4.5 × 4.5 × 1.1 mm</td>
+<td>Keepout: 7.5 × 6.6 mm. Requires a Pi filter for antenna tuning (three 0201 parts). Antenna keepout on the pin 1 corner of the chip.</td>
+<td>• Antenna: no copper, ground pour, battery, magnets or metal beyond it<br>• Programming access: account for it with a ZIF finger<br>• Stiffeners cannot be SUS; use FR4 or alternatives</td>
+<td><a href="https://resource.hjsip.com.cn/en/HJ-N54L_SIP_(Based%20on%20NRF54L15)%20build-in%20or%20external%20antenna%20BLE6.0%20wireless%20transmission%20module_20260104173739A322.pdf">HJ-SIP datasheet</a>, <a href="https://www.lcsc.com/datasheet/C54021748.pdf">LCSC datasheet</a></td>
+</tr>
+</tbody></table>
+<h3>ToF Cover Glass Guidelines</h3>
+<p>Source: <a href="https://www.st.com/resource/en/application_note/an5231-cover-glass-guidelines-for-the-singlezone-timeofflight-sensor-stmicroelectronics.pdf">ST AN5231, Cover Glass Guidelines for the Single-Zone Time-of-Flight Sensor</a>.</p>
+<ul>
+<li>To prevent crosstalk, the ToF module should be as close to the cover glass as possible.</li>
+<li>The sensor has two holes, one Tx and one Rx for the laser. Each needs an optical window, with a blocking window in between.</li>
+<li>Tilt between the sensor and the window must be under 5 degrees.</li>
+</ul>
+<h3>Charging</h3>
+<ul>
+<li>Charger pads are placed on the &quot;inner ring&quot;, to avoid exposed pads on the outside. Sealing the pads against sweat must be considered.</li>
+<li>Chip: BQ25155YFPT (ball chip).<ul>
+<li>Package: 2.0 × 1.6 × 0.5 mm.</li>
+<li>Implementation: 6.8 × 4.6 mm including passives. Via-in-pad is required.</li>
+<li>Height: caps can go above the 0.5 mm package height; assume 0.8 mm to be safe.</li>
+</ul>
+</li>
+</ul>
+<h3>Ring Width Budget</h3>
+<p>Notes are still in progress.</p>
+<ul>
+<li>Battery thickness: 1.65 mm (1.5 mm battery × 1.1 for battery size increase over its lifetime).</li>
+<li>FPC: 1.2 + 0.2 (calculation incomplete).</li>
+<li>ToF and optical flow module: 3.5 × 7.7 mm, with 2 mm modules on either side.</li>
+</ul>
+<h3>Open Questions</h3>
+<ul>
+<li>How far can the charging tabs be from the charging network, and where do the caps go?</li>
+<li>If a flap is wanted for exposed charging pads, should it be at the opposite end from the battery tabs?</li>
+</ul>
+<hr>
+<h2>November 18, 2026: Ring Sizing and Fit Adjustments</h2>
+<p><strong>Type:</strong> Research
+<strong>Author:</strong> Ben Ngo
+<strong>Objective:</strong> Determine the range of finger sizes the ring must fit, and compare ways to adjust the ring to different users.</p>
+<h3>Background</h3>
+<p>Wearables should be able to adjust to fit a wide range of users. With a ring, the small form factor leaves very little extra room for customization.</p>
+<h3>Dimensions</h3>
+<ul>
+<li>The ring sits on the proximal phalanx, but it has to slide over the PIP joint (the knuckle). The knuckle is usually wider, so the ring&#39;s inner diameter (ID) should be decided by the knuckle.</li>
+<li>Disadvantage: the ring will rotate as a result, so some thought is needed on what can stop it from rotating.</li>
+<li>No collected datasets show knuckle circumference for the general population; datasets exist only for certain specialized groups.</li>
+<li>The most representative data is existing smart ring dimensions. From Oura and Galaxy ring sizes, the range that industry leaders aim to fit gives a starting range:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Smallest ID</th>
+<th>Largest ID</th>
+<th>Span</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15.8 mm</td>
+<td>23 mm</td>
+<td>7.2 mm</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Overnight swelling and daily swings can change measurements as well; this is not reflected in the numbers above.</li>
+</ul>
+<h3>Sizing Adjustments</h3>
+<p>Considerations for each option:</p>
+<ul>
+<li>Cost and time needed to create a ring with different sizing</li>
+<li>Wiggle room for the ring / retention</li>
+<li>Handling of fluctuations</li>
+<li>Complexity of mechanism</li>
+<li>Room for the mechanism and electrical component placement</li>
+<li>Discreetness</li>
+</ul>
+<h4>Option 1: Multiple Sizes (Industry Standard)</h4>
+<p>Make multiple rings of different sizes.</p>
+<table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>• Slimmest: users get the smallest version of the ring that fits their finger<br>• Sensor stability should be a low concern, though there will be wiggle room for rotation<br>• No extra design needed to enable size switching</td>
+<td>• Does not handle fluctuating finger sizes well<br>• Electronics must fit the smallest ID<br>• Electronics: component relative positions will (1) differ per size, (2) require multiple sizes of flexes to be built, or (3) require flexibility built into the flex<br>• Parts: many sizes will have to be made for eventual demos, increasing cost and variability in demos</td>
+</tr>
+</tbody></table>
+<h4>Option 2: One Shell + Swappable Inserts</h4>
+<p>One rigid shell holds the electronics, with a swappable TPU/silicone flexible sleeve insert inside.</p>
+<table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>• One electronics build; cheap to fit multiple sizes<br>• Insert could be made of a grippy flexible material to mitigate rotation and shifts<br>• Handles fluctuating size well</td>
+<td>• Adds extra thickness to the ring for people with small fingers (less discreet)<br>• Components that touch the skin will need a window in the insert<br>• Insert retention mechanism will be small</td>
+</tr>
+</tbody></table>
+<h4>Option 3: Open (C-Shaped) Ring</h4>
+<p>The band can flex with a gap.</p>
+<table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>• One electronics build; cheap to fit multiple sizes<br>• Handles fluctuating size well<br>• No extra mechanical parts for retention</td>
+<td>• Might still need a different sizing for drastically different finger sizes<br>• Gap can snag or pinch<br>• Constant stretching and closing might put stress on the electronics inside<br>• No full loop, so there is less space for component placement</td>
+</tr>
+</tbody></table>
+<h4>Option 4: Open (C-Shaped) Ring with Slider</h4>
+<p>Another option is to seal the gap by filling it with a slider that still holds electronics. Two concerns:</p>
+<ol>
+<li>The electronics in the slider will have to be designed to move with it.</li>
+<li>How to prevent ingress.</li>
+</ol>
