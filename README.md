@@ -462,6 +462,7 @@ There is no way to push notifications from a phone to the glasses, so the demo n
 
 | #       | Action                                                                                                   | Owner   | Status |
 |---------|----------------------------------------------------------------------------------------------------------|---------|--------|
+<<<<<<< HEAD
 | 11/3-1 | Follow up with Raven (ask about realistic timeline, early units, background apps, and a texting app)     | Ryan    | Open   |
 | 11/3-2 | Email VPG again to see if the team can borrow a Vision Pro                                               | Ben     | Open   |
 | 11/3-3 | Document IMU testing                                                                                     | Shruthi | Open   |
@@ -836,3 +837,21 @@ Another option is to seal the gap by filling it with a slider that still holds e
 - Hand-calculated yield loads: 118 N (Tough 2000), 88 N (ABS), 629 N (304 stainless).
 - Add fillets or local thickening at thin-wall corners.
 - Copper-tape rigs show clear Qvar spikes; electrode placement is still under study.
+=======
+| [M/D]-1 | Follow up with Raven (ask about realistic timeline, early units, background apps, and a texting app)     | Ryan    | Open   |
+| [M/D]-2 | Email VPG again to see if the team can borrow a Vision Pro                                               | Ben     | Open   |
+| [M/D]-3 | Document IMU testing                                                                                     | Shruthi | Open   |
+| [M/D]-4 | Look into TOF libraries for close-range detection                                                        | Akshaya | Open   |
+| [M/D]-5 | Look for a better TOF board                                                                              | Ryan    | Open   |
+| [M/D]-6 | Bring up optical flow ASAP (target: CP Thursday)                                                         | Akshaya | Open   |
+| [M/D]-7 | Order battery today                                                                                      | Ben     | Open   |
+| [M/D]-8 | Claim space for electrical components: rough component placement and FPC sizing                          | Ben     | Open   |
+| [M/D]-9 | Determine exact charging location and architecture, and identify the pad location on the FPC             | Ben     | Open   |
+| [M/D]-10 | Own the external charger                                                                                | Ben     | Open   |
+| [M/D]-11 | Look into a flashing adapter for the dev board and own the flashing jumper                              | Akshaya | Open   |
+| [M/D]-12 | Rent lockers from E2 and ask Paul about E7 lockers                                                      | Shruthi | Open   |
+| [M/D]-13 | Itemize costs in an Excel budget (fabrication, components, shipping, attrition)                         | Ben     | Open   |
+| [M/D]-14 | Fit for different fingers: build a rough finger data set; get Ryan MCO by end of Saturday.             | Ben     | Open   |
+| [M/D]-15 | Order 2 SOC dev boards                                                                                  | Ryan    | Open   |
+| [M/D]-16 | Order IMU and IMU dev board                                                                             | Ryan    | Open   |
+>>>>>>> parent of 575edf1 (Mid November logs check-in.)
